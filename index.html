@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Sistema Apícola Inteligente — Versão Evoluída</title>
+
+  <link rel="stylesheet" href="style.css">
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+ <header>
+  <div class="logo-titulo">
+    <img src="slogan-removebg-preview.png" alt="Logo CETI Malaquias Ribeiro Damasceno">
+    <div class="titulo-texto">
+      <h1>Sistema Apícola Inteligente 🐝</h1>
+      <h5>CETI Malaquias Ribeiro Damasceno</h5>
+    </div>
+  </div>
+
+  <div class="header-actions">
+    <button id="btnExport">⬇️ Exportar JSON</button>
+    <button id="btnImport">⬆️ Importar JSON</button>
+    <input id="fileImport" type="file" accept="application/json" style="display:none">
+    <button id="btnClearAll" class="danger">🗑️ Limpar Tudo</button>
+    <button id="btnGeneratePdf">🧾 Gerar Relatório PDF</button>
+  </div>
+</header>
+
+
+
+  <main>
+    <aside>
+      <section class="dashboard">
+        <h2>Dashboard</h2>
+        <div class="kpis">
+          <div class="kpi"><b id="totalColmeias">0</b><small>Colmeias</small></div>
+          <div class="kpi"><b id="colmeiasFortes">0</b><small>Fortes</small></div>
+          <div class="kpi"><b id="colmeiasRevisao">0</b><small>Revisão pendente</small></div>
+        </div>
+        <canvas id="productionChart" height="140"></canvas>
+      </section>
+
+      <section class="form-container">
+        <h2>Cadastrar / Editar Colmeia</h2>
+
+        <input type="hidden" id="editingId">
+
+        <label>Nome</label>
+        <input id="nome" placeholder="Nome da colmeia">
+
+        <label>Espécie</label>
+        <input id="especie" placeholder="Espécie de abelha">
+
+        <div class="coord-group">
+          <div>
+            <label>Latitude</label>
+            <input id="latitude" readonly>
+          </div>
+          <div>
+            <label>Longitude</label>
+            <input id="longitude" readonly>
+          </div>
+        </div>
+
+        <label>Status</label>
+        <select id="status">
+          <option value="forte">Forte</option>
+          <option value="media">Média</option>
+          <option value="fraca">Fraca</option>
+        </select>
+
+        <label>Última revisão</label>
+        <input id="ultimaRevisao" type="date">
+
+        <label>Próxima revisão</label>
+        <input id="proximaRevisao" type="date">
+
+        <label>Observações da revisão</label>
+        <input id="obsRevisao" placeholder="Observações">
+
+        <label>Produção (kg / g)</label>
+        <div class="prod-grid">
+          <input id="prodMel" placeholder="Mel (kg)" type="number" step="0.01" min="0">
+          <input id="prodCera" placeholder="Cera (g)" type="number" step="1" min="0">
+          <input id="prodPropolis" placeholder="Própolis (g)" type="number" step="1" min="0">
+          <input id="prodPolen" placeholder="Pólen (g)" type="number" step="1" min="0">
+          <input id="prodGeleia" placeholder="Geléia real (g)" type="number" step="1" min="0">
+        </div>
+
+        <label>Saúde / Pragas (separe por vírgula)</label>
+        <input id="saude" placeholder="ex: formigas, varroa">
+
+        <label>Foto</label>
+        <input id="foto" type="file" accept="image/*" capture="environment">
+        <div id="previewWrapper"></div>
+
+        <div class="form-actions">
+          <button id="btnCapture">📸 Capturar Local (GPS + Câmera)</button>
+          <button id="btnSave">💾 Salvar</button>
+          <button id="btnReset" class="muted">🔄 Novo</button>
+        </div>
+
+        <p id="gpsInfo">GPS inativo.</p>
+      </section>
+
+      <section class="list-container">
+        <h2>Colmeias Registradas</h2>
+
+        <div class="list-controls">
+          <label>Filtro:</label>
+          <select id="filterStatus">
+            <option value="todos">Todos</option>
+            <option value="forte">Fortes</option>
+            <option value="media">Médias</option>
+            <option value="fraca">Fracas</option>
+            <option value="revisao">Revisão pendente</option>
+          </select>
+          <button id="btnShowAll">Mostrar todos</button>
+        </div>
+
+        <div id="colmeiaList" class="colmeia-list"></div>
+      </section>
+    </aside>
+
+    <section class="map-section">
+      <div id="map"></div>
+      <div class="map-controls">
+        <button id="btnToggleSatellite">🛰️ Satélite</button>
+        <button id="btnCenterMe">📍 Centralizar</button>
+        <button id="btnTrack">🧭 Rastrear</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>© Sistema Apícola Inteligente — Versão Local</footer>
+<footer>® CETI - Malaquias Ribeiro Damasceno </footer>
+<footer>São Lourenço do Piauí - PI </footer>
+  <!-- Modal simples para gerar PDF -->
+  <div id="pdfModal" class="pdf-modal" aria-hidden="true">
+    <div class="pdf-modal-box">
+      <h3>Gerar Relatório PDF</h3>
+      <div class="pdf-options">
+        <label><input type="radio" name="pdfScope" value="todas" checked> Todas as colmeias</label>
+        <label><input type="radio" name="pdfScope" value="filtradas"> Somente as filtradas</label>
+      </div>
+      <div class="pdf-actions">
+        <button id="pdfGenerateBtn">✅ Gerar PDF</button>
+        <button id="pdfCancelBtn" class="muted">❌ Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+  <!-- substitua pela sua chave se quiser (mantive a original por compatibilidade) -->
+  <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyDbk6Kfdc6jbJE2MVsSiTN2pYm7YbWdJfE&callback=initMap" async defer></script>
+</body>
+</html>
